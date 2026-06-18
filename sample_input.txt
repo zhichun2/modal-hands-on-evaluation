@@ -1,0 +1,28 @@
+Modal Labs Evaluation Brief: AI-Native Document Processing Workload
+
+Purpose
+This sample memo describes a fictional software team evaluating infrastructure for document analysis. The team receives product specifications, customer interview transcripts, and investment memos in text and PDF format. Analysts need quick structured summaries while engineers want a workflow that is straightforward to develop, run, inspect, and deploy. This exercise is intentionally small: it is designed to expose workflow qualities rather than demonstrate sophisticated model output.
+
+User Problem
+An analyst may upload twenty documents before a meeting and need highlights within minutes. Each document can be divided into independent chunks, making chunk summarization naturally parallel. A production product might run OCR, embeddings, retrieval, a language model, and quality checks. For the hands-on experiment, deterministic keyword extraction and sentence selection stand in for a paid model call. A configurable pause per chunk stands in for inference latency, permitting a controlled comparison between sequential local execution and remote parallel execution.
+
+Platform Hypothesis
+A Python-first serverless compute platform could be attractive to AI-native teams when it removes container, queue, autoscaling, and endpoint setup work from early experiments. The investment question is not only whether remote compute works. The question is how quickly a capable developer reaches a successful deployment, how legible failure modes are, how little platform-specific configuration is needed, and whether the abstractions remain comfortable when the prototype becomes a real service.
+
+Experiment Design
+The first run uses a local sequential baseline. It loads this file, normalizes whitespace, splits the document into chunks, sleeps briefly for each chunk, and emits a JSON report. The second run invokes one Modal Function per chunk using a parallel map. Both modes use the same chunk function, so reported timing differences principally reflect orchestration and concurrency rather than a changed algorithm. Running once with simulated delay and once with no delay helps separate visible parallelism from dispatch overhead.
+
+Deployment Workflow
+The application contains a command-line job entrypoint and a web endpoint. The command-line path reads a local text file or locally extracts text from a PDF and sends only serializable chunk data to remote workers. The endpoint accepts JSON text so that the analyst can issue repeated HTTP requests using curl and record latency. It is intentionally simple and public for evaluation; it does not implement authentication, durable storage, rate limits, or sensitive document controls.
+
+Metrics To Observe
+Useful measurements include setup time from an empty environment to the first local success, time from account authentication to the first remote run, and elapsed time for the first deployment. Local sequential processing seconds should be compared with Modal parallel processing seconds under the same chunk size and artificial delay. The endpoint should be invoked at least twice after deployment to make any first-request startup behavior visible. Console output, JSON files, dashboard traces, build logs, and error messages are useful evidence for later diligence discussions.
+
+Potential Strengths
+If the test proceeds smoothly, it may demonstrate concise Python definitions for functions, container images, entrypoints, and web serving. A platform that scales independent chunk processing without queue wiring can shorten the path from notebook logic to a reachable workflow. The experience may be especially compelling when teams frequently change dependencies or need bursty compute that should be idle between requests.
+
+Potential Weaknesses And Questions
+The demo may also highlight costs that are easy to miss in a quick prototype. Startup latency can matter for interactive applications. Remote debugging may be less direct than a local process. The platform model introduces concepts around images, deployed applications, credentials, logs, limits, and cost visibility. A serious assessment should ask how customers control spend, manage secrets and data privacy, diagnose failures at volume, handle regional or compliance needs, and decide when to move stable workloads elsewhere.
+
+Conclusion
+This memo is adequate input for a repeatable first experiment, not evidence of product-market fit on its own. The strongest investment insight will come from recording concrete friction and delight: commands needed, errors recovered from, time measurements, observability impressions, and the kinds of application architectures that felt natural or awkward on the platform.

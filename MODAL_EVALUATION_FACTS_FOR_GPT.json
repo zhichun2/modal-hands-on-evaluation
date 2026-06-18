@@ -1,0 +1,188 @@
+{
+  "evaluation": {
+    "company": "Modal Labs",
+    "purpose": "Hands-on product evaluation for an investment case study",
+    "evaluation_date_local": "2026-05-26",
+    "timezone": "HST",
+    "project": "modal-hands-on-evaluation",
+    "demo": "AI document processing pipeline with local sequential baseline, Modal parallel chunk workers, and a deployed HTTP endpoint"
+  },
+  "modal_features_used": [
+    "modal.App",
+    "modal.Image.debian_slim",
+    "Image.pip_install",
+    "Image.add_local_python_source",
+    "@app.function",
+    "Function.map",
+    "@app.local_entrypoint",
+    "@modal.fastapi_endpoint",
+    "modal run",
+    "modal deploy"
+  ],
+  "test_limits": [
+    "Used deterministic mock summarization, not a paid LLM API",
+    "Used simulated per-chunk delay to model inference-like work",
+    "Did not test GPU compute, model loading, OCR, secrets, volumes, scaling limits, costs at scale, authentication for the public endpoint, or production reliability",
+    "Did not submit sensitive resume text through the public Modal endpoint"
+  ],
+  "environment": {
+    "original_local_environment": {
+      "python_version": "3.11.4",
+      "architecture": "x86_64",
+      "purpose": "local PDF parsing",
+      "result": "pypdf works after separate local install; full Modal dependency install failed because cbor2 attempted source build without Rust"
+    },
+    "modal_environment": {
+      "python_version": "3.13.1",
+      "architecture": "arm64",
+      "environment_name": ".venv-modal",
+      "modal_sdk_version": "1.4.3",
+      "result": "successful SDK installation using prebuilt cbor2 wheel"
+    }
+  },
+  "timeline": [
+    {
+      "local_time_hst": "2026-05-26 10:56",
+      "step": "Local PDF parsing of resume",
+      "result": "success",
+      "metrics": {
+        "chunks": 6,
+        "total_seconds": 4.429,
+        "processing_seconds": 0.9232
+      }
+    },
+    {
+      "local_time_hst": "2026-05-26 15:08:29",
+      "step": "Formal start of Modal evaluation",
+      "result": "started"
+    },
+    {
+      "local_time_hst": "2026-05-26 15:09:20",
+      "step": "SDK installed in native arm64 Modal environment",
+      "result": "success",
+      "metrics": {
+        "approx_seconds_from_formal_start": 51
+      },
+      "note": "Achieved with Codex assistance after diagnosing the x86_64 cbor2/Rust dependency failure."
+    },
+    {
+      "local_time_hst": "2026-05-26 after 15:13",
+      "step": "First modal run app.py",
+      "result": "failure",
+      "metrics": {
+        "command_wall_clock_seconds": 22.01,
+        "image_build_seconds": 9.15
+      },
+      "error": "ModuleNotFoundError: No module named 'pipeline'"
+    },
+    {
+      "local_time_hst": "2026-05-26 after first remote failure",
+      "step": "First recovery attempt",
+      "result": "failure",
+      "metrics": {
+        "command_wall_clock_seconds": 2.52
+      },
+      "error": "Modal InvalidError: add_local_* must occur after image build steps or use copy=True",
+      "note": "Error message provided actionable correction."
+    },
+    {
+      "local_time_hst": "2026-05-26 15:18",
+      "step": "First successful corrected modal run app.py",
+      "result": "success",
+      "metrics": {
+        "chunks": 6,
+        "command_wall_clock_seconds": 7.63,
+        "modal_parallel_processing_seconds": 3.7031
+      }
+    },
+    {
+      "local_time_hst": "2026-05-26 15:19",
+      "step": "Matched heavier local baseline",
+      "result": "success",
+      "metrics": {
+        "chunks": 10,
+        "simulated_delay_seconds_per_chunk": 0.5,
+        "command_wall_clock_seconds": 5.2,
+        "processing_seconds": 5.0616
+      }
+    },
+    {
+      "local_time_hst": "2026-05-26 15:20",
+      "step": "Matched heavier Modal CLI run",
+      "result": "success",
+      "metrics": {
+        "chunks": 10,
+        "simulated_delay_seconds_per_chunk": 0.5,
+        "command_wall_clock_seconds": 8.94,
+        "modal_parallel_processing_seconds": 5.4494
+      }
+    },
+    {
+      "local_time_hst": "2026-05-26 15:24",
+      "step": "Immediate repeated heavier Modal CLI run",
+      "result": "success",
+      "metrics": {
+        "command_wall_clock_seconds": 8.29,
+        "modal_parallel_processing_seconds": 4.6542,
+        "processing_percent_faster_than_local": 8.0,
+        "wall_clock_percent_slower_than_local": 59.4
+      }
+    },
+    {
+      "local_time_hst": "2026-05-26 15:27",
+      "step": "First modal deploy app.py",
+      "result": "success",
+      "metrics": {
+        "modal_reported_deploy_seconds": 4.387,
+        "command_wall_clock_seconds": 5.29
+      }
+    },
+    {
+      "local_time_hst": "2026-05-26 15:28",
+      "step": "First deployed endpoint request",
+      "result": "success",
+      "metrics": {
+        "http_wall_clock_seconds": 10.397333,
+        "endpoint_request_handler_seconds": 4.7671,
+        "modal_parallel_processing_seconds": 4.7666
+      }
+    },
+    {
+      "local_time_hst": "2026-05-26 15:28",
+      "step": "Immediate repeat deployed endpoint request",
+      "result": "success",
+      "metrics": {
+        "http_wall_clock_seconds": 2.985145,
+        "endpoint_request_handler_seconds": 2.1356,
+        "modal_parallel_processing_seconds": 2.1349,
+        "http_percent_faster_than_first_endpoint_request": 71.3,
+        "http_percent_faster_than_local_baseline": 42.6
+      }
+    }
+  ],
+  "key_findings": {
+    "strengths": [
+      "Compact Python-first abstraction for functions, images, parallel map, and endpoints",
+      "Successful persistent endpoint deployment completed in 5.29 seconds wall-clock after debugging",
+      "Immediate repeated endpoint request completed in 2.985145 seconds, 42.6 percent faster than matched local sequential baseline",
+      "CLI exposed mounts, functions, endpoint URL, and run/deployment dashboard links",
+      "Image ordering InvalidError provided actionable recovery guidance"
+    ],
+    "weaknesses_or_friction": [
+      "Initial SDK installation failed in x86_64 Python environment due to cbor2 requiring Rust build toolchain",
+      "Required maintaining a second native arm64 Python environment for Modal",
+      "First remote run failed because imported local module pipeline.py was not included automatically",
+      "First endpoint request latency was 10.397333 seconds, materially slower than immediate repeat",
+      "Small ephemeral CLI executions remained slower end-to-end than local sequential processing"
+    ],
+    "central_interpretation": "Modal showed its strongest practical value in a warmed deployed endpoint for parallel work; the product was less compelling for tiny one-off remote CLI jobs because setup and cold-start overhead dominated."
+  },
+  "diligence_questions": [
+    "How predictable are cold starts for model-serving and GPU endpoint workloads?",
+    "How often do customer developers encounter local installation or source-packaging friction?",
+    "How do customers monitor and cap spend when parallel map usage scales?",
+    "What observability is available for startup latency, retries, failures, and cost per request?",
+    "How are authentication, sensitive documents, retention, secrets, and compliance handled in production?",
+    "Which workloads remain on Modal long term versus migrate as usage becomes steady?"
+  ]
+}
